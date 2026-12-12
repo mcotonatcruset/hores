@@ -1,5 +1,5 @@
 // Puja la versió cada cop que canviïs fitxers perquè l'iPhone agafi la nova.
-const CACHE = 'hores-v3';
+const CACHE = 'hores-v4';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'sync.js', 'holidays.js', 'firebase-config.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
