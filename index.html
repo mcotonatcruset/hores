@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hores</title>
+  <meta name="theme-color" content="#efe9dc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Hores">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="title">Avui</h1>
+    <span id="syncDot" class="sync-dot" title="Sincronització"></span>
+  </header>
+  <main id="view"></main>
+  <nav class="tabs">
+    <button data-tab="avui" class="active">Avui</button>
+    <button data-tab="historial">Registre</button>
+    <button data-tab="vacances">Vacances</button>
+    <button data-tab="ajustos">Ajustos</button>
+  </nav>
+  <dialog id="dlg"></dialog>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

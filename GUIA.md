@@ -1,0 +1,70 @@
+# Hores – guia d'instal·lació
+
+App web instal·lable (PWA) per fitxar entrada/sortida, veure les hores a recuperar,
+festius de Girona i vacances. Gratis, sense App Store.
+
+## 1. Publicar-la a GitHub Pages (gratis)
+
+1. Crea un compte a https://github.com (si no en tens).
+2. Crea un repositori nou, p. ex. `hores` (públic).
+3. Puja-hi tots els fitxers d'aquesta carpeta (botó **Add file → Upload files**),
+   inclosa la carpeta `icons/`. No cal pujar `.claude/`.
+4. Al repositori: **Settings → Pages → Branch: `main` / root → Save**.
+5. En 1–2 minuts tindràs l'app a `https://EL-TEU-USUARI.github.io/hores/`.
+
+## 2. Instal·lar-la a l'iPhone
+
+1. Obre l'enllaç amb **Safari** (no Chrome).
+2. Botó **Compartir** → **Afegir a la pantalla d'inici** → Afegir.
+3. Obre-la des de la icona "Hores": va a pantalla completa i funciona sense connexió.
+
+Ja és usable així: les dades es guarden al mòbil. Fes de tant en tant
+**Ajustos → Exporta les dades** com a còpia de seguretat.
+
+## 3. (Opcional) Sincronització amb Firebase (pla Spark, gratis i sense targeta)
+
+1. https://console.firebase.google.com → **Afegeix un projecte** (pots desactivar Analytics).
+2. **Authentication → Comença → Mètodes d'inici de sessió**: activa **Google** i
+   **Correu electrònic/contrasenya**.
+3. **Authentication → Configuració → Dominis autoritzats → Afegeix** `EL-TEU-USUARI.github.io`.
+4. **Firestore Database → Crea una base de dades** (ubicació `eur3` o `europe-west`, mode producció).
+5. **Firestore → Regles**, enganxa això i **Publica**:
+
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{uid} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+     }
+   }
+   ```
+
+6. **Configuració del projecte (⚙️) → Les teves apps → Web (</>)** → registra l'app
+   i copia l'objecte `firebaseConfig`.
+7. Enganxa'l a `firebase-config.js` (substituint `null`) i torna'l a pujar a GitHub.
+8. Puja la versió a `sw.js` (`hores-v1` → `hores-v2`) perquè l'iPhone agafi el canvi.
+9. A l'app: **Ajustos → Sincronització → Entra amb Google**. Si des de l'app
+   instal·lada Google no s'obre bé, fes servir **correu i contrasenya** (més fiable a l'iPhone).
+
+La `apiKey` de Firebase no és secreta: la seguretat la donen les regles del pas 5.
+
+## Com funciona
+
+- **Saldo diari** = (sortida − entrada − pausa) − hores de l'horari. El saldo és acumulat i continu.
+- Els dies sense fitxar no compten (ni a favor ni en contra).
+- Mentre has entrat i no has sortit, **Avui** et diu a quina hora sortir per quadrar el dia
+  i per quedar a zero del tot.
+- **Horaris**: Hivern (per defecte) i Estiu (activa'l i posa'n les dates `MM-DD`).
+- **Festius**: Girona ciutat 2026 i 2027 inclosos. Les festes locals de Girona 2027 encara no
+  s'havien publicat: afegeix-les a **Ajustos → Festius** quan surtin (normalment Sant Narcís, 29/10).
+  També hi pots afegir ponts o dies d'empresa.
+- **Vacances**: 22 dies laborables/any; toca els dies al calendari per marcar-los.
+  "Dies ja fets abans de l'app" (2026 = 10, revisa-ho) compta els d'abans.
+
+## Nota: AWS
+
+AWS ofereix des del 16/09/2026 l'alta **"Sign up for AWS (new)"** sense targeta (amb Google,
+GitHub, Apple o Amazon), però el pla gratuït caduca als **6 mesos** o en acabar els crèdits
+(100 $ + fins a 100 $ més), i després cal targeta. Per això s'ha triat Firebase Spark.
