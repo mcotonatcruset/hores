@@ -1,6 +1,6 @@
 import { firebaseConfig } from './firebase-config.js';
 
-const V = '10.12.2';
+const V = '13.5.0';
 const CDN = `https://www.gstatic.com/firebasejs/${V}`;
 
 // Sincronitza tot l'estat com un sol document: users/{uid}
