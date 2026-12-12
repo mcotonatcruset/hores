@@ -4,8 +4,10 @@ const V = '13.5.0';
 const CDN = `https://www.gstatic.com/firebasejs/${V}`;
 
 // Sincronitza tot l'estat com un sol document: users/{uid}
-export async function initSync({ getState, applyRemote, onStatus }) {
-  if (!firebaseConfig) { onStatus({ enabled: false }); return null; }
+// onReady(push) es crida un sol cop, quan ja s'ha carregat l'estat del núvol (o no hi ha sessió).
+// Si la càrrega falla, rep false.
+export async function initSync({ getState, applyRemote, onStatus, onReady }) {
+  if (!firebaseConfig) { onStatus({ enabled: false }); onReady?.(null); return null; }
   onStatus({ enabled: true });
 
   const [{ initializeApp }, A, F] = await Promise.all([
@@ -17,7 +19,8 @@ export async function initSync({ getState, applyRemote, onStatus }) {
   const auth = A.getAuth(app);
   const db = F.getFirestore(app);
 
-  let uid = null, unsub = null, timer = null;
+  let uid = null, unsub = null, timer = null, readyDone = false;
+  const ready = (ok = true) => { if (!readyDone) { readyDone = true; onReady?.(ok ? pushNow : false); } };
   const err = e => onStatus({ error: humanError(e) });
 
   async function pushNow(state) {
@@ -32,7 +35,7 @@ export async function initSync({ getState, applyRemote, onStatus }) {
     unsub?.(); unsub = null;
     uid = user?.uid || null;
     onStatus({ user: user ? (user.email || user.displayName || 'usuari') : null, error: null });
-    if (!user) return;
+    if (!user) { ready(); return; }
     try {
       const ref = F.doc(db, 'users', uid);
       const snap = await F.getDoc(ref);
@@ -43,7 +46,8 @@ export async function initSync({ getState, applyRemote, onStatus }) {
         if (!s.exists() || s.metadata.hasPendingWrites) return;
         if (s.data().updatedAt > (getState().updatedAt || 0)) applyRemote(JSON.parse(s.data().state));
       }, err);
-    } catch (e) { err(e); }
+      ready();
+    } catch (e) { err(e); ready(false); }
   });
 
   return {
