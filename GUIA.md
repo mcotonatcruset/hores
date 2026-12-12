@@ -10,7 +10,7 @@ festius de Girona i vacances. Gratis, sense App Store.
 3. Puja-hi tots els fitxers d'aquesta carpeta (botó **Add file → Upload files**),
    inclosa la carpeta `icons/`. No cal pujar `.claude/`.
 4. Al repositori: **Settings → Pages → Branch: `main` / root → Save**.
-5. En 1–2 minuts tindràs l'app a `https://EL-TEU-USUARI.github.io/hores/`.
+5. En 1–2 minuts tindràs l'app a https://mcotonatcruset.github.io/hores/.
 
 ## 2. Instal·lar-la a l'iPhone
 
@@ -26,7 +26,7 @@ Ja és usable així: les dades es guarden al mòbil. Fes de tant en tant
 1. https://console.firebase.google.com → **Afegeix un projecte** (pots desactivar Analytics).
 2. **Authentication → Comença → Mètodes d'inici de sessió**: activa **Google** i
    **Correu electrònic/contrasenya**.
-3. **Authentication → Configuració → Dominis autoritzats → Afegeix** `EL-TEU-USUARI.github.io`.
+3. **Authentication → Configuració → Dominis autoritzats → Afegeix** `mcotonatcruset.github.io`.
 4. **Firestore Database → Crea una base de dades** (ubicació `eur3` o `europe-west`, mode producció).
 5. **Firestore → Regles**, enganxa això i **Publica**:
 
