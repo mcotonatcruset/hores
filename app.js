@@ -141,10 +141,10 @@ const $view = document.getElementById('view');
 const $title = document.getElementById('title');
 const $dlg = document.getElementById('dlg');
 
-function toast(msg) {
+function toast(msg, ms = 2200) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
 }
 
 function render() {
@@ -498,11 +498,41 @@ function onSyncStatus(st) {
   $dot.className = 'sync-dot' + (syncStatus.error ? ' err' : syncStatus.user ? ' on' : '');
   if (ui.tab === 'ajustos') renderSyncCard();
 }
+// ---------- Fitxar per enllaç (adhesiu NFC + Dreceres) ----------
+// Enllaç: ?nfc=1&hora=HH:MM&data=AAAA-MM-DD. Primer toc del dia = entrada; els següents = sortida.
+const params = new URLSearchParams(location.search);
+let pendingTap = params.has('nfc') ? { hora: params.get('hora'), data: params.get('data') } : null;
+if (pendingTap) history.replaceState(null, '', location.pathname);
+
+function applyTap(push) {
+  if (!pendingTap) return;
+  const t = pendingTap; pendingTap = null;
+  if (push === false) { toast("No s'ha pogut carregar el núvol: no s'ha fitxat. Apunta l'hora a mà.", 6000); return; }
+  const hora = /^\d{1,2}:\d{2}$/.test(t.hora || '') ? t.hora.padStart(5, '0') : nowHHMM();
+  const ds = /^\d{4}-\d{2}-\d{2}$/.test(t.data || '') ? t.data : todayIso();
+  const key = `${ds} ${hora}`;
+  if (localStorage.getItem('hores-last-tap') === key) return; // ja processat (recàrrega)
+  localStorage.setItem('hores-last-tap', key);
+  const e = state.entries[ds] || {};
+  let msg;
+  if (!e.in) { setEntry(ds, { in: hora }); msg = `Entrada ${hora}`; }
+  else if (toMin(hora) - toMin(e.in) < 5) { msg = `Ja tens entrada a les ${e.in}`; }
+  else { setEntry(ds, { out: hora }); msg = `Sortida ${hora}`; }
+  push?.(state);
+  ui.tab = 'avui'; render();
+  toast(syncStatus.enabled && !syncStatus.user ? `${msg} · només en aquest navegador: inicia sessió a Ajustos` : msg, 5000);
+}
+
 render();
 initSync({
   getState: () => state,
   applyRemote: remote => { state = { ...defaultState(), ...remote }; localStorage.setItem(KEY, JSON.stringify(state)); if (!$dlg.open) render(); },
   onStatus: onSyncStatus,
-}).then(s => { sync = s; }).catch(err => onSyncStatus({ enabled: true, error: err.message }));
+  onReady: push => applyTap(push),
+}).then(s => { sync = s; }).catch(err => {
+  onSyncStatus({ enabled: true, error: err.message });
+  // Sense connexió amb Firebase no fitxem: es podria trepitjar el que hi ha al núvol.
+  if (pendingTap) { pendingTap = null; toast("Sense connexió: no s'ha pogut fitxar. Apunta l'hora a mà.", 6000); }
+});
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

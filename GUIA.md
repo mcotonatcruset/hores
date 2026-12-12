@@ -50,6 +50,27 @@ Ja és usable així: les dades es guarden al mòbil. Fes de tant en tant
 
 La `apiKey` de Firebase no és secreta: la seguretat la donen les regles del pas 5.
 
+## 4. Fitxar amb un adhesiu NFC
+
+Un toc del mòbil a l'adhesiu: el primer del dia apunta l'**entrada**, els següents la **sortida**
+(l'últim toc és el que compta). Tocs a menys de 5 minuts de l'entrada s'ignoren.
+
+1. Compra un adhesiu NFC **NTAG213 o NTAG215** (un parell d'euros) i enganxa'l a la feina.
+2. Obre https://mcotonatcruset.github.io/hores/ a **Safari** (no a l'app) i a **Ajustos → Entra amb Google**.
+   Cal perquè Dreceres obre els enllaços a Safari.
+3. App **Dreceres → Automatització → + → NFC → Escaneja** i apropa el mòbil a l'adhesiu. Posa-li nom "Feina".
+4. Tria **Executar immediatament** → Següent → **Nova drecera en blanc**, i afegeix aquestes accions:
+   1. **Data actual**
+   2. **Formatar la data** → Format: Personalitzat → `HH:mm`
+   3. **Data actual**
+   4. **Formatar la data** → Personalitzat → `yyyy-MM-dd`
+   5. **Text**: `https://mcotonatcruset.github.io/hores/?nfc=1&hora=` + *Data formatada* (pas 2)
+      + `&data=` + *Data formatada* (pas 4)
+   6. **Obrir URL** amb el *Text* anterior
+5. Prova-ho: toca l'adhesiu, s'obrirà Safari i veuràs "Entrada HH:MM".
+
+L'hora es pren en el moment del toc. Sense connexió no fitxa (per no trepitjar el núvol): apunta-ho a mà.
+
 ## Com funciona
 
 - **Saldo diari** = (sortida − entrada − pausa) − hores de l'horari. El saldo és acumulat i continu.
