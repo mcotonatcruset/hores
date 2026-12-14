@@ -58,8 +58,7 @@ Un toc del mòbil a l'adhesiu: el primer del dia apunta l'**entrada**, els segü
 1. Compra un adhesiu NFC **NTAG213 o NTAG215** (un parell d'euros) i enganxa'l a la feina.
 2. Obre https://mcotonatcruset.github.io/hores/ a **Safari** (no a l'app) i a **Ajustos → Entra amb Google**.
    Cal perquè Dreceres obre els enllaços a Safari.
-3. App **Dreceres → Automatització → + → NFC → Escaneja** i apropa el mòbil a l'adhesiu. Posa-li nom "Feina".
-4. Tria **Executar immediatament** → Següent → **Nova drecera en blanc**, i afegeix aquestes accions:
+3. App **Dreceres → Dreceres → +**, posa-li nom "Fitxar" i afegeix aquestes accions:
    1. **Data actual**
    2. **Formatar la data** → Format: Personalitzat → `HH:mm`
    3. **Data actual**
@@ -67,7 +66,16 @@ Un toc del mòbil a l'adhesiu: el primer del dia apunta l'**entrada**, els segü
    5. **Text**: `https://mcotonatcruset.github.io/hores/?nfc=1&hora=` + *Data formatada* (pas 2)
       + `&data=` + *Data formatada* (pas 4)
    6. **Obrir URL** amb el *Text* anterior
-5. Prova-ho: toca l'adhesiu, s'obrirà Safari i veuràs "Entrada HH:MM".
+
+   Versió curta: només **Obrir URL** amb `https://mcotonatcruset.github.io/hores/?nfc=1`
+   (pren l'hora quan carrega la pàgina, no la del toc).
+4. Afegeix-hi el disparador NFC (**iOS 27**: l'automatització va dins la mateixa drecera):
+   mantén premuda la drecera → **Editar → Automatització → NFC → Escaneja** i apropa el mòbil
+   a l'adhesiu. Desactiva **Notificació** si no vols l'avís a cada toc.
+   A iOS 26 o anterior: **Automatització → + → NFC**, tria **Executar immediatament** → Següent
+   i assigna-hi la drecera "Fitxar".
+5. Prova-ho: toca l'adhesiu (mòbil desbloquejat), s'obrirà Safari i veuràs "Entrada HH:MM".
+   El primer cop iOS pot demanar permís per obrir l'enllaç.
 
 L'hora es pren en el moment del toc. Sense connexió no fitxa (per no trepitjar el núvol): apunta-ho a mà.
 
