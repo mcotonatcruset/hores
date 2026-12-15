@@ -79,6 +79,28 @@ Un toc del mòbil a l'adhesiu: el primer del dia apunta l'**entrada**, els segü
 
 L'hora es pren en el moment del toc. Sense connexió no fitxa (per no trepitjar el núvol): apunta-ho a mà.
 
+## 5. Fitxar amb NFC sense obrir Safari (recomanat)
+
+La drecera escriu el toc directament a Firebase, sense obrir cap pestanya. L'app l'aplica
+quan l'obris (o a l'instant si ja està oberta). Cal tenir la sincronització activada.
+
+1. A l'app: **Ajustos → Sincronització → Configura la drecera NFC**. Surten 4 valors per copiar.
+   El **refresh_token** dona accés a les teves dades: no el comparteixis.
+2. **Dreceres → +** ("Fitxar"), accions:
+   1. **Data actual** → **Formatar la data** → Personalitzat → `yyyy-MM-dd HH:mm`
+   2. **Obtenir contingut de l'URL** → *URL 1* · Mètode **POST** · Cos **Formulari**:
+      `grant_type` = `refresh_token`, `refresh_token` = (el valor copiat)
+   3. **Obtenir valor del diccionari** → clau `id_token` (del *Contingut de l'URL*)
+   4. **Text** → enganxa el *Text (cos de la URL 2)* i substitueix `DATA` per la *Data formatada*
+   5. **Obtenir contingut de l'URL** → *URL 2* · Mètode **POST** ·
+      Capçaleres: `Authorization` = `Bearer ` + *Valor del diccionari*, `Content-Type` = `application/json` ·
+      Cos **Fitxer** → el *Text* del pas 4
+   6. (Opcional) **Mostrar notificació** "Fitxat ✅"
+3. Assigna-hi el disparador NFC com a l'apartat 4 (pas 4) i desactiva la notificació.
+4. Si la pegatina té un URL gravat, esborra-la (p. ex. amb NFC Tools): si no, l'iPhone obrirà Safari igualment.
+
+Si canvies la contrasenya o esborres el compte, el token deixa de funcionar: torna a copiar-lo.
+
 ## Com funciona
 
 - **Saldo diari** = (sortida − entrada − pausa) − hores de l'horari. El saldo és acumulat i continu.

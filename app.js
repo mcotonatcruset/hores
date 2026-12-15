@@ -1,5 +1,6 @@
 import { HOLIDAYS } from './holidays.js';
 import { initSync } from './sync.js';
+import { firebaseConfig } from './firebase-config.js';
 
 // ---------- Estat ----------
 const KEY = 'hores-app-v1';
@@ -451,8 +452,11 @@ function renderSyncCard() {
   if (st.user) {
     el.innerHTML = `<h2>Sincronització</h2><div>Connectat com <b>${esc(st.user)}</b></div>
       <div class="muted small">${st.error ? `Error: ${esc(st.error)}` : 'Les dades es guarden al núvol automàticament.'}</div>
+      <button class="btn" id="sc">Configura la drecera NFC (sense Safari)</button>
+      <div id="scBox"></div>
       <button class="btn" id="logout">Tanca la sessió</button>`;
     el.querySelector('#logout').onclick = () => sync.signOut();
+    el.querySelector('#sc').onclick = () => renderShortcutBox(el.querySelector('#scBox'));
   } else {
     el.innerHTML = `<h2>Sincronització</h2>
       <button class="btn primary" id="g">Entra amb Google</button>
@@ -465,6 +469,27 @@ function renderSyncCard() {
     el.querySelector('#li').onclick = () => sync.signInEmail(el.querySelector('#em').value, el.querySelector('#pw').value, false);
     el.querySelector('#su').onclick = () => sync.signInEmail(el.querySelector('#em').value, el.querySelector('#pw').value, true);
   }
+}
+
+function renderShortcutBox(box) {
+  const info = sync?.shortcutInfo();
+  if (!info) { box.innerHTML = '<div class="neg small">Inicia sessió primer.</div>'; return; }
+  const key = firebaseConfig.apiKey, pid = firebaseConfig.projectId;
+  const items = [
+    ['URL 1 (token)', `https://securetoken.googleapis.com/v1/token?key=${key}`],
+    ['refresh_token', info.refreshToken],
+    ['URL 2 (fitxar)', `https://firestore.googleapis.com/v1/projects/${pid}/databases/(default)/documents:commit`],
+    ['Text (cos de la URL 2)', `{"writes":[{"transform":{"document":"projects/${pid}/databases/(default)/documents/users/${info.uid}","fieldTransforms":[{"fieldPath":"taps","appendMissingElements":{"values":[{"stringValue":"DATA"}]}}]}}]}`],
+  ];
+  box.innerHTML = `<div class="muted small">Copia aquests valors a la drecera (passos a GUIA.md, apartat 5).
+    <b>El refresh_token dona accés a les teves dades: no el comparteixis.</b></div>
+    ${items.map(([k, v], i) => `<div class="small"><b>${esc(k)}</b></div>
+      <textarea readonly rows="${v.length > 120 ? 5 : 2}" id="sc${i}">${esc(v)}</textarea>
+      <button class="btn" data-copy="sc${i}">Copia</button>`).join('')}`;
+  box.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const v = box.querySelector('#' + b.dataset.copy).value;
+    try { await navigator.clipboard.writeText(v); toast('Copiat'); } catch { box.querySelector('#' + b.dataset.copy).select(); }
+  });
 }
 
 function exportData() {
@@ -504,6 +529,15 @@ const params = new URLSearchParams(location.search);
 let pendingTap = params.has('nfc') ? { hora: params.get('hora'), data: params.get('data') } : null;
 if (pendingTap) history.replaceState(null, '', location.pathname);
 
+// Aplica un toc a les HH:MM del dia ds. Retorna el missatge per mostrar.
+function tapAt(ds, hora) {
+  const e = state.entries[ds] || {};
+  if (!e.in) { setEntry(ds, { in: hora }); return `Entrada ${hora}`; }
+  if (toMin(hora) - toMin(e.in) < 5) return `Ja tens entrada a les ${e.in}`;
+  if (e.out && toMin(e.out) >= toMin(hora)) return `Sortida ${e.out}`;
+  setEntry(ds, { out: hora }); return `Sortida ${hora}`;
+}
+
 function applyTap(push) {
   if (!pendingTap) return;
   const t = pendingTap; pendingTap = null;
@@ -513,14 +547,19 @@ function applyTap(push) {
   const key = `${ds} ${hora}`;
   if (localStorage.getItem('hores-last-tap') === key) return; // ja processat (recàrrega)
   localStorage.setItem('hores-last-tap', key);
-  const e = state.entries[ds] || {};
-  let msg;
-  if (!e.in) { setEntry(ds, { in: hora }); msg = `Entrada ${hora}`; }
-  else if (toMin(hora) - toMin(e.in) < 5) { msg = `Ja tens entrada a les ${e.in}`; }
-  else { setEntry(ds, { out: hora }); msg = `Sortida ${hora}`; }
+  const msg = tapAt(ds, hora);
   push?.(state);
   ui.tab = 'avui'; render();
   toast(syncStatus.enabled && !syncStatus.user ? `${msg} · només en aquest navegador: inicia sessió a Ajustos` : msg, 5000);
+}
+
+// Tocs fets amb la drecera en segon pla (sense obrir Safari), guardats al núvol.
+function applyCloudTaps(taps, clear) {
+  const ok = taps.map(t => /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})$/.exec(String(t).trim())).filter(Boolean)
+    .map(m => [m[1], `${m[2].padStart(2, '0')}:${m[3]}`]).sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
+  const msgs = ok.map(([ds, hora]) => tapAt(ds, hora));
+  clear();
+  if (msgs.length) toast(msgs.length === 1 ? `Fitxat: ${msgs[0]}` : `${msgs.length} fitxatges aplicats`, 4000);
 }
 
 render();
@@ -529,6 +568,7 @@ initSync({
   applyRemote: remote => { state = { ...defaultState(), ...remote }; localStorage.setItem(KEY, JSON.stringify(state)); if (!$dlg.open) render(); },
   onStatus: onSyncStatus,
   onReady: push => applyTap(push),
+  onTaps: applyCloudTaps,
 }).then(s => { sync = s; }).catch(err => {
   onSyncStatus({ enabled: true, error: err.message });
   // Sense connexió amb Firebase no fitxem: es podria trepitjar el que hi ha al núvol.
