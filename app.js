@@ -554,12 +554,25 @@ function applyTap(push) {
 }
 
 // Tocs fets amb la drecera en segon pla (sense obrir Safari), guardats al núvol.
+// Accepta "AAAA-MM-DD HH:MM" o ISO 8601 amb hora (p. ex. "2026-12-15T10:12:00+01:00", opció de Dreceres).
+function parseTap(t) {
+  t = String(t).trim();
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})$/.exec(t);
+  if (m) return [m[1], `${m[2].padStart(2, '0')}:${m[3]}`];
+  if (/^\d{4}-\d{2}-\d{2}T\d{1,2}:\d{2}/.test(t)) {
+    const d = new Date(t);
+    if (!isNaN(d)) return [iso(d), `${pad(d.getHours())}:${pad(d.getMinutes())}`];
+  }
+  return null;
+}
+
 function applyCloudTaps(taps, clear) {
-  const ok = taps.map(t => /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})$/.exec(String(t).trim())).filter(Boolean)
-    .map(m => [m[1], `${m[2].padStart(2, '0')}:${m[3]}`]).sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
+  const ok = taps.map(parseTap).filter(Boolean).sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
+  const bad = taps.filter(t => !parseTap(t));
   const msgs = ok.map(([ds, hora]) => tapAt(ds, hora));
   clear();
-  if (msgs.length) toast(msgs.length === 1 ? `Fitxat: ${msgs[0]}` : `${msgs.length} fitxatges aplicats`, 4000);
+  if (bad.length) toast(`Toc ignorat, data no vàlida: "${bad[0]}". Revisa el format a la drecera.`, 8000);
+  else if (msgs.length) toast(msgs.length === 1 ? `Fitxat: ${msgs[0]}` : `${msgs.length} fitxatges aplicats`, 4000);
 }
 
 render();
