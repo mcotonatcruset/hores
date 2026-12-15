@@ -89,12 +89,14 @@ quan l'obris (o a l'instant si ja està oberta). Cal tenir la sincronització ac
 2. **Dreceres → +** ("Fitxar"), accions:
    1. **Data actual** → **Formatar la data** → Personalitzat → `yyyy-MM-dd HH:mm`
    2. **Obtenir contingut de l'URL** → *URL 1* · Mètode **POST** · Cos **Formulari**:
-      `grant_type` = `refresh_token`, `refresh_token` = (el valor copiat)
+      dos camps de tipus Text: `grant_type` = `refresh_token`, `refresh_token` = (el valor copiat).
+      Capçaleres: cap.
    3. **Obtenir valor del diccionari** → clau `id_token` (del *Contingut de l'URL*)
    4. **Text** → enganxa el *Text (cos de la URL 2)* i substitueix `DATA` per la *Data formatada*
    5. **Obtenir contingut de l'URL** → *URL 2* · Mètode **POST** ·
       Capçaleres: `Authorization` = `Bearer ` + *Valor del diccionari*, `Content-Type` = `application/json` ·
-      Cos **Fitxer** → el *Text* del pas 4
+      Cos **Fitxer** (no té clau: és un sol camp) → toca'l i tria la variable *Text* del pas 4.
+      No facis servir el cos JSON: no admet aquest text tal qual.
    6. (Opcional) **Mostrar notificació** "Fitxat ✅"
 3. Assigna-hi el disparador NFC com a l'apartat 4 (pas 4) i desactiva la notificació.
 4. Si la pegatina té un URL gravat, esborra-la (p. ex. amb NFC Tools): si no, l'iPhone obrirà Safari igualment.
