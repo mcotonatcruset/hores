@@ -87,7 +87,8 @@ quan l'obris (o a l'instant si ja està oberta). Cal tenir la sincronització ac
 1. A l'app: **Ajustos → Sincronització → Configura la drecera NFC**. Surten 4 valors per copiar.
    El **refresh_token** dona accés a les teves dades: no el comparteixis.
 2. **Dreceres → +** ("Fitxar"), accions:
-   1. **Data actual** → **Formatar la data** → Personalitzat → `yyyy-MM-dd HH:mm`
+   1. **Data actual** → **Formatar la data** → Format **ISO 8601** amb **Incloure l'hora ISO 8601** activat
+      (també val Personalitzat `yyyy-MM-dd HH:mm`)
    2. **Obtenir contingut de l'URL** → *URL 1* · Mètode **POST** · Cos **Formulari**:
       dos camps de tipus Text: `grant_type` = `refresh_token`, `refresh_token` = (el valor copiat).
       Capçaleres: cap.
